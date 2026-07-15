@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="WealthifyAI - Smart wealth intelligence powered by next-generation artificial intelligence. Get exclusive early access to our beta.">
+    <title>WealthifyAI - Coming Soon</title>
+    
+    <!-- Link to the main stylesheet in the static/css/ directory.
+         The url_for() function is a Flask helper that correctly resolves local static file paths. -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <!-- Ambient glowing backgrounds animated in CSS -->
+    <div class="glow-container">
+        <div class="glow-spot-1" id="glow-wealth"></div>
+        <div class="glow-spot-2" id="glow-ai"></div>
+    </div>
+
+    <!-- Main Content wrapper centered on screen -->
+    <main class="container">
+        <div class="card" id="landing-card">
+            
+            <!-- Brand / Logo Area -->
+            <header class="logo-area">
+                <div class="logo-icon">W</div>
+                <h1 class="logo-text">WealthifyAI</h1>
+            </header>
+
+            <!-- Status / Alert Badge -->
+            <div class="badge" id="status-badge">
+                Beta Launching Soon
+            </div>
+
+            <!-- Main Heading (Visual Highlight) -->
+            <h2 class="title">
+                <span class="gradient-text-wealth">Smart Wealth</span><br>
+                <span class="gradient-text-ai">Powered by AI</span>
+            </h2>
+
+            <!-- Supporting Pitch Copy -->
+            <p class="subtitle">
+                Revolutionize your portfolio tracking, financial forecasting, and investment insights with real-time, data-driven AI intelligence.
+            </p>
+
+            <!-- Subscription Waitlist Form -->
+            <!-- The Javascript file will capture submission and simulate signup -->
+            <form class="waitlist-form" id="waitlist-signup">
+                <input 
+                    type="email" 
+                    class="email-input" 
+                    id="user-email"
+                    placeholder="Enter your email for early access..." 
+                    required
+                >
+                <button type="submit" class="submit-btn" id="signup-button">
+                    Join Waitlist
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                        <polyline points="12 5 19 12 12 19"></polyline>
+                    </svg>
+                </button>
+            </form>
+
+            <!-- Core Feature Pillars -->
+            <section class="features-grid">
+                <div class="feature-item" id="feature-analytics">
+                    <span class="feature-icon">📈</span>
+                    <span class="feature-label">Smart Analytics</span>
+                </div>
+                <div class="feature-item" id="feature-insights">
+                    <span class="feature-icon">🤖</span>
+                    <span class="feature-label">AI Insights</span>
+                </div>
+                <div class="feature-item" id="feature-security">
+                    <span class="feature-icon">🔒</span>
+                    <span class="feature-label">Bank-Grade Security</span>
+                </div>
+            </section>
+
+            <!-- Footer Meta -->
+            <footer>
+                <p class="footer-text">© 2026 WealthifyAI. All rights reserved.</p>
+            </footer>
+
+        </div>
+    </main>
+
+    <!-- Import interactive scripts.
+         Placed at the end of the body so that the DOM compiles before code runs. -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
