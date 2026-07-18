@@ -1,111 +1,247 @@
 /**
- * WealthifyAI - Client-Side Interactivity
- * Beginner-friendly code with rich comments explaining DOM manipulations,
- * event listeners, and interactive UI animations.
+ * WealthifyAI - Client-Side Multi-Step Form Wizard
+ * Manages slide views, inputs validations, and review panel summary updates.
  */
 
 document.addEventListener('DOMContentLoaded', () => {
-    const card = document.querySelector('.card');
-    const form = document.querySelector('.waitlist-form');
-    const emailInput = document.querySelector('.email-input');
-    const submitBtn = document.querySelector('.submit-btn');
+    // Wealth Planning Form Elements
+    const planForm = document.getElementById('wealth-plan-form');
+    const checkStocks = document.getElementById('check-stocks');
+    const checkFunds = document.getElementById('check-funds');
+    const conditionalSection = document.getElementById('conditional-stocks-funds');
+    const interestChecks = document.querySelectorAll('.interest-check');
 
-    // 1. Dynamic Cursor-Tracking Glow Effect
-    // As the mouse moves, we will adjust the positions of the background glow spots
-    // to follow the cursor, adding a premium, interactive depth.
-    document.addEventListener('mousemove', (e) => {
-        const x = e.clientX;
-        const y = e.clientY;
+    // Wizard Step Navigation Nodes
+    const steps = document.querySelectorAll('.wizard-step');
+    const prevBtn = document.getElementById('prev-step-btn');
+    const nextBtn = document.getElementById('next-step-btn');
+    const submitBtn = document.getElementById('plan-submit-button');
+    const progressBar = document.getElementById('wizard-progress-bar');
+    const stepIndicator = document.getElementById('wizard-step-indicator');
+    const stepTitle = document.getElementById('wizard-step-title');
 
-        // We can pass the cursor position as CSS custom properties (variables)
-        // onto the document root. This allows us to access it in our CSS if we want,
-        // or manipulate elements directly.
-        document.documentElement.style.setProperty('--mouse-x', `${x}px`);
-        document.documentElement.style.setProperty('--mouse-y', `${y}px`);
+    // Inputs Nodes for Validation
+    const incomeInput = document.getElementById('income');
+    const goalInput = document.getElementById('goal');
+    const durationInput = document.getElementById('duration');
+    const stocksFundsInput = document.getElementById('stocks_funds');
+    const telegramInput = document.getElementById('telegram');
 
-        // Gently translate the glow spots based on cursor position
-        const spot1 = document.querySelector('.glow-spot-1');
-        const spot2 = document.querySelector('.glow-spot-2');
+    let currentStepIndex = 0;
+    const stepTitles = [
+        "Income & Goal",
+        "Plan Duration",
+        "Asset Allocation",
+        "Review & Submit"
+    ];
 
-        if (spot1 && spot2) {
-            // Calculating offsets (moving the spots slightly in the direction of the cursor)
-            const moveX1 = (x - window.innerWidth / 2) * 0.05;
-            const moveY1 = (y - window.innerHeight / 2) * 0.05;
-            
-            const moveX2 = (x - window.innerWidth / 2) * -0.03;
-            const moveY2 = (y - window.innerHeight / 2) * -0.03;
+    // Function to show/hide the stocks/funds symbols text box
+    const toggleConditionalInput = () => {
+        const isStocksChecked = checkStocks && checkStocks.checked;
+        const isFundsChecked = checkFunds && checkFunds.checked;
 
-            spot1.style.transform = `translate(${moveX1}px, ${moveY1}px)`;
-            spot2.style.transform = `translate(${moveX2}px, ${moveY2}px)`;
+        if (isStocksChecked || isFundsChecked) {
+            conditionalSection.classList.add('show');
+            if (stocksFundsInput) {
+                stocksFundsInput.required = true;
+            }
+        } else {
+            conditionalSection.classList.remove('show');
+            if (stocksFundsInput) {
+                stocksFundsInput.required = false;
+                stocksFundsInput.value = ''; // Clear value if hidden
+            }
         }
-    });
+    };
 
-    // 2. Interactive Glassmorphic Card Parallax Tilt
-    // Tilts the landing card slightly towards the mouse pointer.
-    if (card) {
-        card.addEventListener('mousemove', (e) => {
-            const rect = card.getBoundingClientRect();
-            
-            // Mouse position relative to the card's dimensions (from -0.5 to 0.5)
-            const x = (e.clientX - rect.left) / rect.width - 0.5;
-            const y = (e.clientY - rect.top) / rect.height - 0.5;
-            
-            // Limit tilt rotation to max 4 degrees
-            const rotateX = -y * 8; 
-            const rotateY = x * 8;
+    // Listen to changes on checkboxes to expand or collapse section
+    if (checkStocks) checkStocks.addEventListener('change', toggleConditionalInput);
+    if (checkFunds) checkFunds.addEventListener('change', toggleConditionalInput);
 
-            card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.01)`;
+    // Update wizard displays
+    const updateWizard = () => {
+        // Show/hide steps
+        steps.forEach((step, idx) => {
+            step.style.display = (idx === currentStepIndex) ? 'block' : 'none';
         });
 
-        // Reset the tilt when the cursor leaves the card
-        card.addEventListener('mouseleave', () => {
-            card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale(1)';
-            card.style.transition = 'transform 0.5s cubic-bezier(0.16, 1, 0.3, 1)';
-        });
-        
-        card.addEventListener('mouseenter', () => {
-            card.style.transition = 'none'; // Disable transition for direct response during hover
+        // Update progress indicators
+        const progressPct = ((currentStepIndex + 1) / steps.length) * 100;
+        if (progressBar) progressBar.style.width = `${progressPct}%`;
+        if (stepIndicator) stepIndicator.textContent = `STEP ${currentStepIndex + 1}/${steps.length}`;
+        if (stepTitle) stepTitle.textContent = stepTitles[currentStepIndex];
+
+        // Back button visibility
+        if (prevBtn) {
+            prevBtn.style.display = (currentStepIndex === 0) ? 'none' : 'block';
+        }
+
+        // Next/Submit visibility
+        if (currentStepIndex === steps.length - 1) {
+            if (nextBtn) nextBtn.style.display = 'none';
+            if (submitBtn) submitBtn.style.display = 'inline-flex';
+            
+            // Populate summary on Step 4
+            populateSummary();
+        } else {
+            if (nextBtn) nextBtn.style.display = 'inline-flex';
+            if (submitBtn) submitBtn.style.display = 'none';
+        }
+    };
+
+    // Validate active step fields
+    const validateStep = (idx) => {
+        if (idx === 0) {
+            // Income and Goal validation
+            const isIncomeOk = incomeInput && incomeInput.reportValidity();
+            if (!isIncomeOk) return false;
+            
+            const isGoalOk = goalInput && goalInput.reportValidity();
+            if (!isGoalOk) return false;
+            
+            return true;
+        }
+        if (idx === 1) {
+            // Duration validation
+            return durationInput ? durationInput.reportValidity() : true;
+        }
+        if (idx === 2) {
+            // Checkboxes: at least one checked
+            const checkedCount = Array.from(interestChecks).filter(cb => cb.checked).length;
+            if (checkedCount === 0) {
+                alert('Please select at least one Investment Interest.');
+                return false;
+            }
+            
+            // Stocks/Funds ticker box validation (if required)
+            if (stocksFundsInput && stocksFundsInput.required) {
+                return stocksFundsInput.reportValidity();
+            }
+            return true;
+        }
+        return true;
+    };
+
+    // Populate Review Summary details
+    const populateSummary = () => {
+        // Income
+        const sumIncome = document.getElementById('summary-income');
+        if (sumIncome && incomeInput) {
+            const rawVal = parseFloat(incomeInput.value) || 0;
+            sumIncome.textContent = `₹${rawVal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        }
+
+        // Goal
+        const sumGoal = document.getElementById('summary-goal');
+        if (sumGoal && goalInput) {
+            sumGoal.textContent = goalInput.value;
+        }
+
+        // Duration
+        const sumDuration = document.getElementById('summary-duration');
+        if (sumDuration && durationInput) {
+            sumDuration.textContent = durationInput.options[durationInput.selectedIndex].text;
+        }
+
+        // Selected Interests
+        const sumInterests = document.getElementById('summary-interests');
+        if (sumInterests) {
+            const selected = Array.from(interestChecks)
+                .filter(cb => cb.checked)
+                .map(cb => cb.value)
+                .join(', ');
+            sumInterests.textContent = selected;
+        }
+
+        // Symbols/Funds
+        const sumSymbolsRow = document.getElementById('summary-symbols-row');
+        const sumSymbols = document.getElementById('summary-symbols');
+        const hasTickers = checkStocks.checked || checkFunds.checked;
+        if (sumSymbolsRow && sumSymbols && stocksFundsInput) {
+            if (hasTickers && stocksFundsInput.value.trim()) {
+                sumSymbolsRow.style.display = 'block';
+                sumSymbols.textContent = stocksFundsInput.value.trim();
+            } else {
+                sumSymbolsRow.style.display = 'none';
+            }
+        }
+
+        // Telegram
+        const sumTelegram = document.getElementById('summary-telegram');
+        if (sumTelegram && telegramInput) {
+            sumTelegram.textContent = telegramInput.value.trim() ? telegramInput.value.trim() : "Not provided";
+        }
+    };
+
+    // Next Button listener
+    if (nextBtn) {
+        nextBtn.addEventListener('click', () => {
+            if (validateStep(currentStepIndex)) {
+                currentStepIndex++;
+                updateWizard();
+            }
         });
     }
 
-    // 3. Subscription/Waitlist Form Interaction
-    // Simulates an API call to save the user's email address.
-    if (form) {
-        form.addEventListener('submit', (e) => {
-            e.preventDefault(); // Prevent standard page reload
+    // Back Button listener
+    if (prevBtn) {
+        prevBtn.addEventListener('click', () => {
+            if (currentStepIndex > 0) {
+                currentStepIndex--;
+                updateWizard();
+            }
+        });
+    }
 
-            const email = emailInput.value.trim();
-
-            // Simple basic email format verification
-            if (!email || !email.includes('@')) {
-                alert('Please enter a valid email address.');
+    // Submit safety check & loading overlay trigger
+    if (planForm) {
+        planForm.addEventListener('submit', (e) => {
+            const checkedCount = Array.from(interestChecks).filter(cb => cb.checked).length;
+            if (checkedCount === 0) {
+                e.preventDefault();
+                alert('Please select at least one Investment Interest.');
                 return;
             }
-
-            // Change button state to indicate work is happening
-            const originalBtnText = submitBtn.innerHTML;
-            submitBtn.innerHTML = 'Signing up...';
-            submitBtn.disabled = true;
-
-            // Simulate server network latency (1.5 seconds)
-            setTimeout(() => {
-                // Animate the form container out of view, and replace with a success message
-                form.style.opacity = '0';
-                form.style.transform = 'scale(0.95)';
+            
+            // Show loading overlay
+            const overlay = document.getElementById('loading-overlay');
+            if (overlay) {
+                overlay.style.display = 'flex';
                 
-                setTimeout(() => {
-                    form.innerHTML = `
-                        <div style="color: var(--accent-wealth); font-weight: 600; font-size: 15px; padding: 10px;">
-                            🎉 You're on the list! We will notify you at <strong>${email}</strong>.
-                        </div>
-                    `;
-                    form.style.opacity = '1';
-                    form.style.transform = 'scale(1)';
-                    form.style.background = 'hsla(158, 85%, 45%, 0.05)';
-                    form.style.borderColor = 'var(--accent-wealth)';
-                }, 300);
-
-            }, 1500);
+                // Start status rotator
+                const statusTexts = [
+                    "Fetching live market data...",
+                    "Analyzing price trends...",
+                    "Consulting AI advisor...",
+                    "Finalizing your plan..."
+                ];
+                let statusIdx = 0;
+                const statusEl = document.getElementById('loading-status-text');
+                setInterval(() => {
+                    statusIdx = (statusIdx + 1) % statusTexts.length;
+                    if (statusEl) {
+                        statusEl.style.opacity = '0';
+                        setTimeout(() => {
+                            statusEl.textContent = statusTexts[statusIdx];
+                            statusEl.style.opacity = '1';
+                        }, 300);
+                    }
+                }, 1800);
+            }
         });
+    }
+
+    // Auto-Dismiss Success Alerts
+    const successAlert = document.getElementById('success-alert');
+    if (successAlert) {
+        setTimeout(() => {
+            successAlert.style.transition = 'opacity 0.5s ease-out, transform 0.5s ease-out';
+            successAlert.style.opacity = '0';
+            successAlert.style.transform = 'translateY(-10px)';
+            
+            setTimeout(() => {
+                successAlert.remove();
+            }, 500);
+        }, 4000);
     }
 });

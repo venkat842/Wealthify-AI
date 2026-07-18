@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wealth Plan Summary - Wealthify AI</title>
+    <!-- Favicons -->
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='images/favicon/favicon-32.png') }}">
+    <link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='images/favicon/favicon-16.png') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='images/favicon/favicon-180.png') }}">
+    
+    <!-- Google Fonts - Inter & Sometype Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Sometype+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- Custom CSS Link -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    
+    <!-- Chart.js CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+</head>
+<body>
+
+    <!-- Center the result card inside the standard container with responsive wide width -->
+    <main class="container" style="max-width: 1400px; width: 100%;">
+        <div class="card" style="box-shadow: var(--shadow-medium); border: 1px solid var(--border-light);">
+            <!-- Upper Centered Layout -->
+            <div style="max-width: 800px; margin: 0 auto; width: 100%;">
+            
+            <!-- Brand / Logo Area -->
+            <header class="logo-area">
+                <a href="{{ url_for('home') }}" style="display: flex; align-items: center; text-decoration: none; gap: 12px; margin: 0 auto;">
+                    <div class="logo-img-wrapper">
+                        <img src="{{ url_for('static', filename='images/logo-icon.png') }}" alt="Wealthify AI Logo" class="logo-img">
+                    </div>
+                    <h1 class="logo-text">Wealthify AI</h1>
+                </a>
+            </header>
+
+            <!-- Header details -->
+            <div class="newspaper-header">
+                <div class="date-bar">
+                    <span class="date-text"><span class="status-dot"></span>Active Plan Analysis // {{ plan['timestamp'] }}</span>
+                    <span class="issue-number" style="font-family: var(--font-mono); font-size: 11px;">PLAN_ID: #{{ plan['id'] }}</span>
+                </div>
+                <h2 class="title" style="font-size: 2.2rem; text-align: center; margin-bottom: 0.5rem; color: var(--text-primary);">AI Wealth Advisory Plan</h2>
+                <p class="subtitle" style="margin-bottom: 0.5rem;">Personalized asset allocation and market optimization report.</p>
+            </div>
+
+            <!-- Profile Summary Bar -->
+            <div class="profile-summary-grid">
+                <div class="summary-item">
+                    <span class="summary-label">Monthly Income</span>
+                    <span class="summary-value" style="color: var(--accent-blue);">₹{{ "{:,.2f}".format(plan['income']) }}</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Target Goal</span>
+                    <span class="summary-value">{{ plan['goal'] }}</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Duration</span>
+                    <span class="summary-value">{{ plan['duration'] }}</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Asset Channels</span>
+                    <span class="summary-value" style="font-size: 13px;">{{ plan['investments'] }}</span>
+                </div>
+            </div>
+
+            <!-- Error Banner if any API failed -->
+            {% if "error" in ai_response %}
+                <div class="alert alert-error">
+                    <span class="alert-icon">⚠️</span> 
+                    <strong>AI Advice Error:</strong> {{ ai_response['error'] }}
+                </div>
+            {% else %}
+                <!-- Savings Target Block -->
+                <div class="savings-highlight-card">
+                    <div class="savings-label">RECOMMENDED WEEKLY SAVINGS TARGET</div>
+                    <div class="savings-amount">{{ ai_response['weekly_savings_amount'] }}</div>
+                </div>
+
+                <!-- Allocation Split Table -->
+                <div class="allocation-section" style="margin-bottom: 2.5rem;">
+                    <h2 class="section-heading">Asset Allocation Details</h2>
+                    <div class="allocation-grid">
+                        {% for asset, percentage in ai_response['allocation'].items() %}
+                            {% set logo_info = asset | resolve_logo %}
+                            <div class="allocation-pill" style="display: flex; flex-direction: column; gap: 10px; align-items: stretch; border: 1px solid var(--border-light); background: #FFFFFF;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                                    <span class="asset-name" style="display: flex; align-items: center; gap: 10px;">
+                                        {% if logo_info %}
+                                            {% if logo_info.type == 'logo' %}
+                                                <img src="{{ logo_info.url }}" alt="{{ asset }} logo" style="width: 24px; height: 24px; border-radius: 4px; border: 1px solid var(--border-light); object-fit: contain; background: #FFF;">
+                                            {% else %}
+                                                <span style="display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 4px; background-color: rgba(37, 99, 235, 0.08); color: var(--accent-blue); font-size: 11px; font-weight: 700;">{{ logo_info.text }}</span>
+                                            {% endif %}
+                                        {% endif %}
+                                        {{ asset }}
+                                    </span>
+                                    <span class="asset-percentage" style="color: var(--accent-orange);">{{ percentage }}%</span>
+                                </div>
+                                <!-- Progress Bar Slider Indicator -->
+                                <div style="width: 100%; height: 6px; background-color: var(--bg-main); border-radius: 3px; overflow: hidden; border: 1px solid var(--border-light);">
+                                    <div style="width: {{ percentage }}%; height: 100%; background-color: var(--accent-orange); border-radius: 3px;"></div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div> <!-- End Upper Centered Layout -->
+
+            <!-- Projected Growth Section -->
+            {% if projections %}
+            <div style="max-width: 800px; margin: 2rem auto; width: 100%;">
+                <h2 class="section-heading">Projected Growth</h2>
+                
+                <!-- Savings Breakdown Row -->
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 2rem;">
+                    <!-- Weekly -->
+                    <div class="allocation-pill" style="border: 1px solid var(--border-light); background: #FFFFFF; padding: 16px; text-align: center; border-radius: 8px; box-shadow: var(--shadow-soft);">
+                        <div style="font-size: 10px; color: var(--text-secondary); text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px; margin-bottom: 6px;">Savings Per Week</div>
+                        <div style="font-size: 18px; font-weight: 700; color: var(--text-primary);">{{ savings_breakdown['weekly'] }}</div>
+                    </div>
+                    <!-- Monthly -->
+                    <div class="allocation-pill" style="border: 1px solid var(--border-light); background: #FFFFFF; padding: 16px; text-align: center; border-radius: 8px; box-shadow: var(--shadow-soft);">
+                        <div style="font-size: 10px; color: var(--text-secondary); text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px; margin-bottom: 6px;">Savings Per Month</div>
+                        <div style="font-size: 18px; font-weight: 700; color: var(--text-primary);">{{ savings_breakdown['monthly'] }}</div>
+                    </div>
+                    <!-- Yearly -->
+                    <div class="allocation-pill" style="border: 1px solid var(--border-light); background: #FFFFFF; padding: 16px; text-align: center; border-radius: 8px; box-shadow: var(--shadow-soft);">
+                        <div style="font-size: 10px; color: var(--text-secondary); text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px; margin-bottom: 6px;">Savings Per Year</div>
+                        <div style="font-size: 18px; font-weight: 700; color: var(--text-primary);">{{ savings_breakdown['yearly'] }}</div>
+                    </div>
+                </div>
+
+                <!-- Asset Projections Stack -->
+                <div style="display: flex; flex-direction: column; gap: 16px; margin-bottom: 1.5rem;">
+                    {% for proj in projections %}
+                        <div class="allocation-pill" style="border: 1px solid var(--border-light); background: #FFFFFF; padding: 20px; border-radius: 8px; box-shadow: var(--shadow-soft);">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                                <span style="font-weight: 700; color: var(--accent-orange); font-size: 15px;">{{ proj.asset }} ({{ proj.percentage|int }}% Allocation)</span>
+                                <span style="font-size: 11px; font-weight: 600; color: var(--text-secondary); background: #F3F4F6; padding: 2px 8px; border-radius: 4px;">Assumed Return: {{ proj.rate_percent }}% p.a.</span>
+                            </div>
+                            <div style="font-size: 14px; color: var(--text-primary); line-height: 1.6;">
+                                Invest <strong style="color: var(--text-primary);">₹{{ "{:,.2f}".format(proj.monthly_amount) }}</strong> / month &rarr; Projected value after {{ plan['duration'] }}: <strong style="color: var(--accent-orange); font-size: 16px;">₹{{ "{:,.2f}".format(proj.projected_value) }}</strong>
+                            </div>
+                            <div style="font-size: 12px; color: var(--text-secondary); margin-top: 8px; border-top: 1px solid var(--border-light); padding-top: 8px;">
+                                You invest ₹{{ "{:,.2f}".format(proj.total_invested) }} total &bull; Estimated to grow by <span style="color: var(--accent-green); font-weight: 700;">₹{{ "{:,.2f}".format(proj.estimated_growth) }}</span>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Disclaimer -->
+                <p style="font-size: 11px; color: var(--text-secondary); font-style: italic; margin-top: 10px; line-height: 1.5; text-align: center;">
+                    These projections use historical average annual returns for each asset class and are estimates only, not guarantees. Actual returns depend on real market performance and may be higher or lower.
+                </p>
+            </div>
+            {% endif %}
+
+            <!-- Price Trends & Movements (Rendered in Grid) -->
+            <div class="trends-section" style="margin-bottom: 2.5rem;">
+                    <h2 class="section-heading">Price Trends & Movements</h2>
+                    
+                    <div class="charts-grid">
+                        <!-- Gold Chart -->
+                        {% if "Gold" in plan['investments'].split(', ') or "Gold" in plan['investments'] %}
+                            <div class="trend-card">
+                                <h3 class="trend-card-title">Gold (INR per 10g) - Historical Price Trends</h3>
+                                {% if history_data['Gold'] %}
+                                    <div style="position: relative; height: 250px; width: 100%;">
+                                        <canvas id="chart-gold" style="display: block; width: 100%; height: 250px;"></canvas>
+                                    </div>
+                                {% else %}
+                                    <p style="color: var(--text-secondary); font-style: italic; margin: 0.5rem 0; font-size: 12px;">Trend data not available</p>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+
+                        <!-- Silver Chart -->
+                        {% if "Silver" in plan['investments'].split(', ') or "Silver" in plan['investments'] %}
+                            <div class="trend-card">
+                                <h3 class="trend-card-title">Silver (INR per kg) - Historical Price Trends</h3>
+                                {% if history_data['Silver'] %}
+                                    <div style="position: relative; height: 250px; width: 100%;">
+                                        <canvas id="chart-silver" style="display: block; width: 100%; height: 250px;"></canvas>
+                                    </div>
+                                {% else %}
+                                    <p style="color: var(--text-secondary); font-style: italic; margin: 0.5rem 0; font-size: 12px;">Trend data not available</p>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+
+                        <!-- Stocks Charts -->
+                        {% if history_data['stocks'] %}
+                            {% for stock_name, points in history_data['stocks'].items() %}
+                                {% set logo_info = stock_name | resolve_logo %}
+                                <div class="trend-card">
+                                    <h3 class="trend-card-title" style="display: flex; align-items: center; gap: 8px; margin-bottom: 0.8rem;">
+                                        {% if logo_info %}
+                                            {% if logo_info.type == 'logo' %}
+                                                <img src="{{ logo_info.url }}" alt="{{ stock_name }} logo" style="width: 24px; height: 24px; border-radius: 4px; border: 1px solid var(--border-light); object-fit: contain; background: #FFF;">
+                                            {% else %}
+                                                <span style="display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 4px; background-color: rgba(37, 99, 235, 0.08); color: var(--accent-blue); font-size: 11px; font-weight: 700;">{{ logo_info.text }}</span>
+                                            {% endif %}
+                                        {% endif %}
+                                        <span>Stock: {{ stock_name }} - Today's Price Movement</span>
+                                    </h3>
+                                    {% if points %}
+                                        <div style="position: relative; height: 250px; width: 100%;">
+                                            <canvas id="chart-stock-{{ loop.index }}" style="display: block; width: 100%; height: 250px;"></canvas>
+                                        </div>
+                                        <p style="font-size: 11px; color: var(--text-secondary); margin-top: 0.5rem; text-align: center; font-style: italic;">Intraday data - today's trading session</p>
+                                    {% else %}
+                                        <p style="color: var(--text-secondary); font-style: italic; margin: 0.5rem 0; font-size: 12px;">Trend data not available</p>
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+
+                        <!-- Mutual Funds Charts -->
+                        {% if history_data['mutual_funds'] %}
+                            {% for fund_name, points in history_data['mutual_funds'].items() %}
+                                {% set logo_info = fund_name | resolve_logo %}
+                                <div class="trend-card">
+                                    <h3 class="trend-card-title" style="display: flex; align-items: center; gap: 8px; margin-bottom: 0.8rem;">
+                                        {% if logo_info %}
+                                            {% if logo_info.type == 'logo' %}
+                                                <img src="{{ logo_info.url }}" alt="{{ fund_name }} logo" style="width: 24px; height: 24px; border-radius: 4px; border: 1px solid var(--border-light); object-fit: contain; background: #FFF;">
+                                            {% else %}
+                                                <span style="display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 4px; background-color: rgba(37, 99, 235, 0.08); color: var(--accent-blue); font-size: 11px; font-weight: 700;">{{ logo_info.text }}</span>
+                                            {% endif %}
+                                        {% endif %}
+                                        <span>Mutual Fund: {{ fund_name }} - Historical Price Trends</span>
+                                    </h3>
+                                    {% if points %}
+                                        <div style="position: relative; height: 250px; width: 100%;">
+                                            <canvas id="chart-fund-{{ loop.index }}" style="display: block; width: 100%; height: 250px;"></canvas>
+                                        </div>
+                                    {% else %}
+                                        <p style="color: var(--text-secondary); font-style: italic; margin: 0.5rem 0; font-size: 12px;">Trend data not available</p>
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+                </div>
+            <!-- Lower Centered Layout -->
+            <div style="max-width: 800px; margin: 0 auto; width: 100%;">
+                <!-- Explanation / Strategy Block -->
+                <div class="explanation-section" style="margin-bottom: 2.5rem;">
+                    <h2 class="section-heading">Strategy Analysis</h2>
+                    <p class="strategy-explanation">{{ ai_response['explanation'] }}</p>
+                </div>
+
+                <!-- Actionable Saving Tip -->
+                <div class="tip-section alert alert-success">
+                    <span class="alert-icon">💡</span>
+                    <div class="tip-content">
+                        <strong>Daily Action Tip:</strong> {{ ai_response['tip'] }}
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- Footer Action Button -->
+            <div class="result-actions">
+                <a href="{{ url_for('home') }}" class="btn btn-primary">Create Another Plan</a>
+            </div>
+            </div> <!-- End Lower Centered Layout -->
+            
+        </div>
+    </main>
+
+    <script>
+        // Design settings for minimal portfolio light charts
+        const chartOptions = {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                x: {
+                    grid: { display: false },
+                    ticks: {
+                        font: { family: 'Inter', size: 9, weight: '500' },
+                        color: '#6B7280'
+                    }
+                },
+                y: {
+                    grid: { color: '#E5E7EB', borderDash: [2, 2] },
+                    ticks: {
+                        font: { family: 'Inter', size: 9, weight: '500' },
+                        color: '#6B7280'
+                    }
+                }
+            }
+        };
+
+        // Hex to RGBA utility for background gradient sweeps
+        const getRgba = (hex, opacity) => {
+            let c;
+            if(/^#([A-Fa-f0-9]{3}){1,2}$/.test(hex)){
+                c= hex.substring(1).split('');
+                if(c.length== 3){
+                    c= [c[0], c[0], c[1], c[1], c[2], c[2]];
+                }
+                c= '0x' + c.join('');
+                return 'rgba('+[(c>>16)&255, (c>>8)&255, c&255].join(',')+','+opacity+')';
+            }
+            return 'rgba(37,99,235,'+opacity+')';
+        };
+
+        const drawChart = (canvasId, labels, data, borderColor = '#2563EB') => {
+            console.log(`[ChartDebug] drawChart invoked for ID '${canvasId}'`);
+            const canvasEl = document.getElementById(canvasId);
+            if (!canvasEl) return;
+            const ctx = canvasEl.getContext('2d');
+            
+            // Faint portfolio area gradient sweeps
+            const gradient = ctx.createLinearGradient(0, 0, 0, 250);
+            gradient.addColorStop(0, getRgba(borderColor, 0.08));
+            gradient.addColorStop(1, 'rgba(255, 255, 255, 0)');
+            
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: data,
+                        borderColor: borderColor,
+                        borderWidth: 2,
+                        pointBackgroundColor: borderColor,
+                        pointBorderColor: '#FFFFFF',
+                        pointBorderWidth: 1.5,
+                        pointRadius: 4,
+                        pointHoverRadius: 6,
+                        fill: true,
+                        backgroundColor: gradient,
+                        tension: 0.15
+                    }]
+                },
+                options: JSON.parse(JSON.stringify(chartOptions))
+            });
+        };
+
+        // Render charts dynamically with distinct portfolio series colors
+        {% if history_data['Gold'] %}
+            drawChart(
+                'chart-gold',
+                {{ history_data['Gold'] | map(attribute='date') | list | tojson }},
+                {{ history_data['Gold'] | map(attribute='price') | list | tojson }},
+                '#FF6B35' // Orange series
+            );
+        {% endif %}
+
+        {% if history_data['Silver'] %}
+            drawChart(
+                'chart-silver',
+                {{ history_data['Silver'] | map(attribute='date') | list | tojson }},
+                {{ history_data['Silver'] | map(attribute='price') | list | tojson }},
+                '#9CA3AF' // Silver/Gray series
+            );
+        {% endif %}
+
+        {% if history_data['stocks'] %}
+            {% for stock_name, points in history_data['stocks'].items() %}
+                {% if points %}
+                    drawChart(
+                        'chart-stock-{{ loop.index }}',
+                        {{ points | map(attribute='date') | list | tojson }},
+                        {{ points | map(attribute='price') | list | tojson }},
+                        '#2563EB' // Blue series
+                    );
+                {% endif %}
+            {% endfor %}
+        {% endif %}
+
+        {% if history_data['mutual_funds'] %}
+            {% for fund_name, points in history_data['mutual_funds'].items() %}
+                {% if points %}
+                    drawChart(
+                        'chart-fund-{{ loop.index }}',
+                        {{ points | map(attribute='date') | list | tojson }},
+                        {{ points | map(attribute='price') | list | tojson }},
+                        '#8B5CF6' // Purple series
+                    );
+                {% endif %}
+            {% endfor %}
+        {% endif %}
+    </script>
+
+</body>
+</html>

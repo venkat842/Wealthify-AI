@@ -16,3 +16,7 @@ ENV/
 .DS_Store
 .vscode/
 .idea/
+
+# Local SQLite Databases
+*.db
+wealthify.db

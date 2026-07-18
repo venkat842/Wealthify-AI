@@ -3,65 +3,180 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="WealthifyAI - Smart wealth intelligence powered by next-generation artificial intelligence. Get exclusive early access to our beta.">
-    <title>WealthifyAI - Coming Soon</title>
+    <meta name="description" content="WealthifyAI - Smart wealth intelligence powered by next-generation artificial intelligence. Plan your savings with real-time market data.">
+    <title>WealthifyAI - Start Planning</title>
     
-    <!-- Link to the main stylesheet in the static/css/ directory.
-         The url_for() function is a Flask helper that correctly resolves local static file paths. -->
+    <!-- Link to the main stylesheet -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <!-- Favicon configurations -->
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='images/favicon/favicon-32.png') }}">
+    <link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='images/favicon/favicon-16.png') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='images/favicon/favicon-180.png') }}">
 </head>
 <body>
 
-    <!-- Ambient glowing backgrounds animated in CSS -->
-    <div class="glow-container">
-        <div class="glow-spot-1" id="glow-wealth"></div>
-        <div class="glow-spot-2" id="glow-ai"></div>
-    </div>
-
     <!-- Main Content wrapper centered on screen -->
-    <main class="container">
-        <div class="card" id="landing-card">
+    <main class="container" style="max-width: 1400px; width: 100%;">
+        <div class="card" id="landing-card" style="box-shadow: var(--shadow-medium); border: 1px solid var(--border-light);">
             
             <!-- Brand / Logo Area -->
             <header class="logo-area">
-                <div class="logo-icon">W</div>
-                <h1 class="logo-text">WealthifyAI</h1>
+                <a href="{{ url_for('home') }}" style="display: flex; align-items: center; text-decoration: none; gap: 12px; margin: 0 auto;">
+                    <div class="logo-img-wrapper">
+                        <img src="{{ url_for('static', filename='images/logo-icon.png') }}" alt="Wealthify AI Logo" class="logo-img">
+                    </div>
+                    <h1 class="logo-text">Wealthify AI</h1>
+                </a>
             </header>
 
-            <!-- Status / Alert Badge -->
-            <div class="badge" id="status-badge">
-                Beta Launching Soon
+            <!-- Inner content wrapping container -->
+            <div style="max-width: 680px; margin: 0 auto; width: 100%;">
+                <!-- Main Heading -->
+                <h2 class="title" style="font-size: 24px; margin-bottom: 2rem;">Configure Wealth Plan</h2>
+
+            <!-- Wizard Progress Bar Header -->
+            <div class="wizard-progress-container" style="width: 100%; height: 4px; background: var(--border-light); border-radius: 2px; margin-bottom: 1.5rem; position: relative;">
+                <div id="wizard-progress-bar" style="width: 25%; height: 100%; background: var(--accent-orange); border-radius: 2px; transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1);"></div>
+            </div>
+            
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                <span id="wizard-step-indicator" style="font-family: var(--font-sans); font-size: 11px; color: var(--accent-orange); font-weight: 700; letter-spacing: 0.5px;">STEP 1/4</span>
+                <span id="wizard-step-title" style="font-family: var(--font-sans); font-size: 11.5px; color: var(--text-secondary); text-transform: uppercase; font-weight: 700; letter-spacing: 0.08em;">Income & Goal</span>
             </div>
 
-            <!-- Main Heading (Visual Highlight) -->
-            <h2 class="title">
-                <span class="gradient-text-wealth">Smart Wealth</span><br>
-                <span class="gradient-text-ai">Powered by AI</span>
-            </h2>
+            <!-- Flash Success / Error Messages -->
+            {% with messages = get_flashed_messages() %}
+              {% if messages %}
+                <div class="alert alert-success" id="success-alert">
+                  {% for message in messages %}
+                    <span class="alert-icon">🎉</span> {{ message }}
+                  {% endfor %}
+                </div>
+              {% endif %}
+            {% endwith %}
 
-            <!-- Supporting Pitch Copy -->
-            <p class="subtitle">
-                Revolutionize your portfolio tracking, financial forecasting, and investment insights with real-time, data-driven AI intelligence.
-            </p>
+            <!-- Wealth Planning Form -->
+            <form class="plan-form" id="wealth-plan-form" action="{{ url_for('submit_plan') }}" method="POST">
+                
+                <!-- STEP 1: Income & Goal -->
+                <div class="wizard-step" id="step-1">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="income" class="form-label">Monthly Income (INR) <span class="label-requirement">*</span></label>
+                            <input 
+                                type="number" 
+                                name="income" 
+                                id="income" 
+                                class="form-control mono-data" 
+                                placeholder="e.g. 25000" 
+                                required
+                                min="1"
+                            >
+                        </div>
+                        <div class="form-group">
+                            <label for="goal" class="form-label">Investment Goal <span class="label-requirement">*</span></label>
+                            <input 
+                                type="text" 
+                                name="goal" 
+                                id="goal" 
+                                class="form-control" 
+                                placeholder="e.g. Buy 5g gold" 
+                                required
+                            >
+                        </div>
+                    </div>
+                </div>
 
-            <!-- Subscription Waitlist Form -->
-            <!-- The Javascript file will capture submission and simulate signup -->
-            <form class="waitlist-form" id="waitlist-signup">
-                <input 
-                    type="email" 
-                    class="email-input" 
-                    id="user-email"
-                    placeholder="Enter your email for early access..." 
-                    required
-                >
-                <button type="submit" class="submit-btn" id="signup-button">
-                    Join Waitlist
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                        <line x1="5" y1="12" x2="19" y2="12"></line>
-                        <polyline points="12 5 19 12 12 19"></polyline>
-                    </svg>
-                </button>
+                <!-- STEP 2: Plan Duration -->
+                <div class="wizard-step" id="step-2" style="display: none;">
+                    <div class="form-group">
+                        <label for="duration" class="form-label">Plan Duration <span class="label-requirement">*</span></label>
+                        <select name="duration" id="duration" class="form-control select-dropdown" required>
+                            <option value="6 months">6 Months</option>
+                            <option value="1 year" selected>1 Year</option>
+                            <option value="2 years">2 Years</option>
+                            <option value="3 years">3 Years</option>
+                            <option value="5 years">5 Years</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- STEP 3: Investment Interests + Symbols -->
+                <div class="wizard-step" id="step-3" style="display: none;">
+                    <div class="form-group">
+                        <label class="form-label">Investment Interests <span class="label-requirement">(Select at least one)</span></label>
+                        <div class="interests-pills">
+                            <label class="pill-checkbox">
+                                <input type="checkbox" name="interests" value="Gold" class="interest-check">
+                                <span class="pill-label">Gold</span>
+                            </label>
+                            <label class="pill-checkbox">
+                                <input type="checkbox" name="interests" value="Silver" class="interest-check">
+                                <span class="pill-label">Silver</span>
+                            </label>
+                            <label class="pill-checkbox">
+                                <input type="checkbox" name="interests" value="Stocks" class="interest-check" id="check-stocks">
+                                <span class="pill-label">Stocks</span>
+                            </label>
+                            <label class="pill-checkbox">
+                                <input type="checkbox" name="interests" value="Mutual Funds" class="interest-check" id="check-funds">
+                                <span class="pill-label">Mutual Funds</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Conditional Stocks/Funds symbols input -->
+                    <div class="conditional-section" id="conditional-stocks-funds">
+                        <div class="form-group">
+                            <label for="stocks_funds" class="form-label">Stock Symbols or Fund Names <span class="label-muted">(Up to 5, comma-separated)</span></label>
+                            <input 
+                                type="text" 
+                                name="stocks_funds" 
+                                id="stocks_funds" 
+                                class="form-control" 
+                                placeholder="e.g. AAPL, RELIANCE, VTI"
+                            >
+                        </div>
+                    </div>
+                </div>
+
+                <!-- STEP 4: Telegram Username + Review Summary -->
+                <div class="wizard-step" id="step-4" style="display: none;">
+                    <div class="form-group">
+                        <label for="telegram" class="form-label">Telegram Username <span class="label-optional">(Optional)</span></label>
+                        <input 
+                            type="text" 
+                            name="telegram" 
+                            id="telegram" 
+                            class="form-control" 
+                            placeholder="For Telegram alerts"
+                        >
+                    </div>
+
+                    <!-- Review Summary Widget -->
+                    <div style="background: var(--bg-main); border: 1px solid var(--border-light); border-radius: 8px; padding: 20px; margin-top: 1.5rem;">
+                        <h3 style="font-family: var(--font-sans); font-size: 12px; font-weight: 700; color: var(--text-primary); text-transform: uppercase; margin-bottom: 12px; border-bottom: 1px solid var(--border-light); padding-bottom: 6px; letter-spacing: 0.05em;">Review Plan Summary</h3>
+                        <div style="display: flex; flex-direction: column; gap: 8px; font-size: 13px; font-family: var(--font-sans); color: var(--text-secondary);">
+                            <div>Monthly Income: <span id="summary-income" style="color: var(--text-primary); font-weight: 700;">₹0.00</span></div>
+                            <div>Investment Goal: <span id="summary-goal" style="color: var(--text-primary); font-weight: 700;">--</span></div>
+                            <div>Plan Duration: <span id="summary-duration" style="color: var(--text-primary); font-weight: 700;">--</span></div>
+                            <div>Selected Assets: <span id="summary-interests" style="color: var(--accent-orange); font-weight: 700;">--</span></div>
+                            <div id="summary-symbols-row" style="display: none;">Symbols/Funds: <span id="summary-symbols" style="color: var(--text-primary); font-weight: 700;">--</span></div>
+                            <div>Telegram Username: <span id="summary-telegram" style="color: var(--text-primary); font-weight: 700;">Not provided</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Navigation Controls -->
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 2rem; border-top: 1px solid var(--border-light); padding-top: 1.5rem;">
+                    <button type="button" id="prev-step-btn" class="btn btn-secondary" style="display: none; font-size: 11px; padding: 10px 20px;">Back</button>
+                    <div style="flex-grow: 1;"></div>
+                    <button type="button" id="next-step-btn" class="submit-btn" style="width: auto; font-size: 12px; padding: 12px 24px;">Next</button>
+                    <button type="submit" id="plan-submit-button" class="submit-btn" style="display: none; width: auto; font-size: 12px; padding: 12px 24px; background-color: var(--accent-orange); align-items: center; justify-content: center;">Calculate Plan <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-left: 6px; display: inline-block; vertical-align: middle;"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></button>
+                </div>
             </form>
+            </div> <!-- End Inner Content wrapper -->
 
             <!-- Core Feature Pillars -->
             <section class="features-grid">
@@ -87,8 +202,25 @@
         </div>
     </main>
 
-    <!-- Import interactive scripts.
-         Placed at the end of the body so that the DOM compiles before code runs. -->
+    <!-- Loading Screen Overlay -->
+    <div id="loading-overlay" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background-color: rgba(248, 249, 251, 0.95); z-index: 9999; align-items: center; justify-content: center; font-family: 'Inter', sans-serif;">
+        <div style="background: #FFFFFF; border-radius: 12px; padding: 40px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05), 0 1px 3px rgba(0, 0, 0, 0.05); text-align: center; max-width: 400px; width: 90%; border: 1px solid var(--border-light);">
+            <!-- Orange Spinner -->
+            <div style="width: 48px; height: 48px; border: 4px solid #E5E7EB; border-top: 4px solid var(--accent-orange); border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 20px auto;"></div>
+            
+            <h3 style="font-size: 18px; font-weight: 700; color: var(--text-primary); margin-bottom: 8px; font-family: 'Inter', sans-serif;">Preparing Your Plan</h3>
+            <p id="loading-status-text" style="font-size: 14px; color: var(--text-secondary); height: 20px; transition: opacity 0.3s ease-out; font-family: 'Inter', sans-serif; opacity: 1;">Fetching live market data...</p>
+        </div>
+    </div>
+    
+    <style>
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+
+    <!-- Import interactive scripts -->
     <script src="{{ url_for('static', filename='js/main.js') }}"></script>
 </body>
 </html>
