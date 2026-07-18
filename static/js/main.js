@@ -203,6 +203,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
             
+            // Prevent immediate submit to allow the browser to paint the overlay
+            e.preventDefault();
+            
             // Show loading overlay
             const overlay = document.getElementById('loading-overlay');
             if (overlay) {
@@ -228,6 +231,11 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
                 }, 1800);
             }
+            
+            // Submit programmatically after letting the browser paint the overlay
+            setTimeout(() => {
+                planForm.submit();
+            }, 100);
         });
     }
 
