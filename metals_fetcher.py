@@ -48,6 +48,52 @@ def db_init():
         # Column already exists
         pass
     conn.commit()
+
+    # --- FALLBACK SEED DATA FOR DEMO PURPOSES WHEN LIVE HISTORY IS INSUFFICIENT ---
+    cursor.execute("SELECT COUNT(*) FROM metal_prices")
+    count = cursor.fetchone()[0]
+    if count < 5:
+        print("[DB] History count is low ({} entries). Seeding realistic fallback historical data...".format(count))
+        # Default current baseline prices if API keys aren't configured yet
+        gold_base = 139013.35
+        silver_base = 175730.52
+        
+        # Try to get live baseline prices from API or latest entry first if possible, to keep variations accurate
+        cursor.execute("SELECT price FROM metal_prices WHERE metal = 'Gold' ORDER BY id DESC LIMIT 1")
+        last_gold = cursor.fetchone()
+        if last_gold:
+            gold_base = last_gold[0]
+            
+        cursor.execute("SELECT price FROM metal_prices WHERE metal = 'Silver' ORDER BY id DESC LIMIT 1")
+        last_silver = cursor.fetchone()
+        if last_silver:
+            silver_base = last_silver[0]
+            
+        import random
+        from datetime import datetime, timedelta
+        
+        # Seed 15 days of historical data
+        for i in range(15, 0, -1):
+            past_date = datetime.now() - timedelta(days=i)
+            # SQLite format: YYYY-MM-DD HH:MM:SS
+            past_date_str = past_date.strftime('%Y-%m-%d %H:%M:%S')
+            
+            # Vary prices randomly between -1% and +1%
+            gold_var = gold_base * (1 + random.uniform(-0.01, 0.01))
+            silver_var = silver_base * (1 + random.uniform(-0.01, 0.01))
+            
+            cursor.execute(
+                "INSERT INTO metal_prices (timestamp, metal, price) VALUES (?, ?, ?)",
+                (past_date_str, "Gold", round(gold_var, 2))
+            )
+            cursor.execute(
+                "INSERT INTO metal_prices (timestamp, metal, price) VALUES (?, ?, ?)",
+                (past_date_str, "Silver", round(silver_var, 2))
+            )
+        conn.commit()
+        print("[DB] Successfully seeded 15 days of realistic fallback metal prices.")
+    # -----------------------------------------------------------------------------
+
     conn.close()
     print("[DB] SQLite database initialized with metal_prices and plans tables.")
 
