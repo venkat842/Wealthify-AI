@@ -259,10 +259,21 @@
                 grid-template-columns: repeat(2, 1fr);
             }
         }
-        @media (max-width: 600px) {
+        @media (max-width: 768px) {
             .market-bar-grid {
-                grid-template-columns: repeat(2, 1fr);
+                display: flex !important;
+                overflow-x: auto;
+                gap: 12px;
+                padding: 4px 4px 12px 4px;
+                scroll-snap-type: x mandatory;
+                -webkit-overflow-scrolling: touch;
             }
+            .market-bar-grid .ticker-card {
+                flex: 0 0 160px;
+                scroll-snap-align: start;
+            }
+        }
+        @media (max-width: 600px) {
             .steps-grid {
                 grid-template-columns: 1fr;
                 gap: 16px;
