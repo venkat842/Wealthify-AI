@@ -90,7 +90,7 @@ After starting the dev server, visit the application in your browser at:
 ---
 
 ## 🔗 Live Demo
-[Live Demo Link - *To be added upon deployment*]
+Live Demo Link - https://wealthify-ai.onrender.com
 
 ---
 
