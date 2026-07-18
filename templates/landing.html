@@ -346,22 +346,32 @@
                             <div class="mockup-row">
                                 <span style="font-weight: 500; color: var(--text-primary);">Gold (24K)</span>
                                 <span style="color: var(--text-secondary);">₹{{ "{:,.2f}".format(metals['Gold']['price']) if metals['Gold']['price'] else "139,013.35" }}</span>
-                                <span class="change-pill up">+1.20% ▲</span>
+                                <span class="change-pill {{ metals['Gold']['trend'] if metals['Gold']['trend'] else 'up' }}">
+                                    {% if metals['Gold']['trend'] == 'up' %}+1.20% ▲{% elif metals['Gold']['trend'] == 'down' %}-1.20% ▼{% else %}0.0% ●{% endif %}
+                                </span>
                             </div>
                             <div class="mockup-row">
                                 <span style="font-weight: 500; color: var(--text-primary);">Silver Spot</span>
                                 <span style="color: var(--text-secondary);">₹{{ "{:,.2f}".format(metals['Silver']['price']) if metals['Silver']['price'] else "175,730.52" }}</span>
-                                <span class="change-pill up">+0.80% ▲</span>
+                                <span class="change-pill {{ metals['Silver']['trend'] if metals['Silver']['trend'] else 'up' }}">
+                                    {% if metals['Silver']['trend'] == 'up' %}+0.80% ▲{% elif metals['Silver']['trend'] == 'down' %}-0.80% ▼{% else %}0.0% ●{% endif %}
+                                </span>
                             </div>
                             <div class="mockup-row">
                                 <span style="font-weight: 500; color: var(--text-primary);">SBI Equity</span>
-                                <span style="color: var(--text-secondary);">₹1,043.20</span>
-                                <span class="change-pill up">+1.85% ▲</span>
+                                <span style="color: var(--text-secondary);">₹{{ "{:,.2f}".format(sbi['price']) if sbi and sbi.get('price') else "1,043.20" }}</span>
+                                <span class="change-pill {{ sbi['trend'] if sbi else 'up' }}">
+                                    {{ sbi['price_change_percent'] if sbi and sbi.get('price_change_percent') else "+1.85%" }}
+                                    {% if sbi and sbi.get('trend') == 'up' %}▲{% elif sbi and sbi.get('trend') == 'down' %}▼{% else %}●{% endif %}
+                                </span>
                             </div>
                             <div class="mockup-row">
                                 <span style="font-weight: 500; color: var(--text-primary);">Infosys (INFY)</span>
-                                <span style="color: var(--text-secondary);">₹1,094.20</span>
-                                <span class="change-pill down">-0.40% ▼</span>
+                                <span style="color: var(--text-secondary);">₹{{ "{:,.2f}".format(infy['price']) if infy and infy.get('price') else "1,094.20" }}</span>
+                                <span class="change-pill {{ infy['trend'] if infy else 'down' }}">
+                                    {{ infy['price_change_percent'] if infy and infy.get('price_change_percent') else "-0.40%" }}
+                                    {% if infy and infy.get('trend') == 'up' %}▲{% elif infy and infy.get('trend') == 'down' %}▼{% else %}●{% endif %}
+                                </span>
                             </div>
                         </div>
                     </div>
@@ -387,8 +397,11 @@
                     <!-- SBIN NSE -->
                     <div class="ticker-card">
                         <div class="ticker-card-title">SBIN:NSE</div>
-                        <div class="ticker-card-price">₹1,043</div>
-                        <div class="ticker-card-pct up">+1.8% ▲</div>
+                        <div class="ticker-card-price">₹{{ "{:,.0f}".format(sbi['price']) if sbi and sbi.get('price') else "1,043" }}</div>
+                        <div class="ticker-card-pct {{ sbi['trend'] if sbi else 'up' }}">
+                            {{ sbi['price_change_percent'] if sbi and sbi.get('price_change_percent') else "+1.8%" }}
+                            {% if sbi and sbi.get('trend') == 'up' %}▲{% elif sbi and sbi.get('trend') == 'down' %}▼{% else %}●{% endif %}
+                        </div>
                     </div>
                     <!-- RELIANCE NSE -->
                     <div class="ticker-card">
@@ -399,8 +412,11 @@
                     <!-- INFY NSE -->
                     <div class="ticker-card">
                         <div class="ticker-card-title">INFY:NSE</div>
-                        <div class="ticker-card-price">₹1,094</div>
-                        <div class="ticker-card-pct down">-0.4% ▼</div>
+                        <div class="ticker-card-price">₹{{ "{:,.0f}".format(infy['price']) if infy and infy.get('price') else "1,094" }}</div>
+                        <div class="ticker-card-pct {{ infy['trend'] if infy else 'down' }}">
+                            {{ infy['price_change_percent'] if infy and infy.get('price_change_percent') else "-0.4%" }}
+                            {% if infy and infy.get('trend') == 'up' %}▲{% elif infy and infy.get('trend') == 'down' %}▼{% else %}●{% endif %}
+                        </div>
                     </div>
                     <!-- NIFTY 50 -->
                     <div class="ticker-card">

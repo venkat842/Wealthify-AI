@@ -41,7 +41,25 @@ def home():
             "Gold": {"price": 139013.35, "trend": "up"},
             "Silver": {"price": 175730.52, "trend": "up"}
         }
-    return render_template('landing.html', metals=metals_summary)
+        
+    try:
+        sbi_stock = data_fetcher.get_stock_data("SBIN:NSE")
+    except Exception as e:
+        print(f"[Home] Error fetching SBIN stock summary: {str(e)}")
+        sbi_stock = {"price": 1043.20, "trend": "up", "price_change_percent": "+1.85%"}
+        
+    try:
+        infy_stock = data_fetcher.get_stock_data("INFY:NSE")
+    except Exception as e:
+        print(f"[Home] Error fetching INFY stock summary: {str(e)}")
+        infy_stock = {"price": 1094.20, "trend": "down", "price_change_percent": "-0.40%"}
+        
+    return render_template(
+        'landing.html', 
+        metals=metals_summary,
+        sbi=sbi_stock,
+        infy=infy_stock
+    )
 
 @app.route('/start')
 def start():

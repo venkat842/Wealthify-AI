@@ -1,9 +1,38 @@
 import os
 import requests
+import sqlite3
+from datetime import datetime, timedelta
 from dotenv import load_dotenv
 
 # Ensure environment variables are loaded
 load_dotenv()
+
+DB_FILE = 'wealthify.db'
+
+def get_db_connection():
+    conn = sqlite3.connect(DB_FILE)
+    conn.row_factory = sqlite3.Row
+    return conn
+
+def init_cache_table():
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor()
+        cursor.execute('''
+            CREATE TABLE IF NOT EXISTS cached_stocks (
+                symbol TEXT PRIMARY KEY,
+                name TEXT NOT NULL,
+                price REAL NOT NULL,
+                trend TEXT,
+                price_change_percent TEXT,
+                currency TEXT,
+                last_updated DATETIME DEFAULT CURRENT_TIMESTAMP
+            )
+        ''')
+        conn.commit()
+        conn.close()
+    except Exception as e:
+        print(f"[StockFetcher] Error initializing cache table: {str(e)}")
 
 def get_stock_data_via_serpapi(symbol):
     """
@@ -81,6 +110,58 @@ def get_stock_data_via_serpapi(symbol):
         return {"error": err_msg}
 
 def get_stock_data(symbol):
+    """
+    Fetches stock price from SQLite cache (TTL: 15 mins) or queries live API fallback.
+    """
+    init_cache_table()
+    
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor()
+        cursor.execute(
+            "SELECT name, price, trend, price_change_percent, currency, last_updated FROM cached_stocks WHERE symbol = ?",
+            (symbol,)
+        )
+        cached = cursor.fetchone()
+        
+        if cached:
+            last_updated = datetime.strptime(cached['last_updated'], '%Y-%m-%d %H:%M:%S')
+            if datetime.now() - last_updated < timedelta(minutes=15):
+                conn.close()
+                print(f"[StockFetcher] Cache Hit: {symbol} = {cached['currency']} {cached['price']} (Updated {cached['last_updated']})")
+                return {
+                    "name": cached['name'],
+                    "price": cached['price'],
+                    "trend": cached['trend'],
+                    "price_change_percent": cached['price_change_percent'],
+                    "currency": cached['currency'],
+                    "source": "SQLite Cache"
+                }
+        conn.close()
+    except Exception as e:
+        print(f"[StockFetcher] Cache lookup failed: {str(e)}")
+
+    # Proceed with live fetch
+    result = _fetch_live_stock_data(symbol)
+    
+    # Save successfully fetched result to cache
+    if result and "error" not in result:
+        try:
+            conn = get_db_connection()
+            cursor = conn.cursor()
+            cursor.execute(
+                "INSERT OR REPLACE INTO cached_stocks (symbol, name, price, trend, price_change_percent, currency, last_updated) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (symbol, result['name'], result['price'], result['trend'], result['price_change_percent'], result['currency'], datetime.now().strftime('%Y-%m-%d %H:%M:%S'))
+            )
+            conn.commit()
+            conn.close()
+            print(f"[StockFetcher] Cache Saved for {symbol}")
+        except Exception as e:
+            print(f"[StockFetcher] Cache write failed: {str(e)}")
+            
+    return result
+
+def _fetch_live_stock_data(symbol):
     """
     Fetches real-time stock price from NSE India.
     If blocked by Akamai bot defense (403), gracefully falls back to SerpAPI Google Finance.
