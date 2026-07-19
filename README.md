@@ -29,7 +29,7 @@ First-time retail investors often face decision paralysis when trying to allocat
   - SerpAPI Google Finance (NSE equities quotes)
   - mfapi.in (Indian Mutual Funds NAV directory)
 - **Notifications**: Telegram Bot API
-- **Frontend**: HTML5, Vanilla CSS3 (Zerodha-inspired Light Dashboard Theme), Vanilla JS, Chart.js
+- **Frontend**: HTML5, Vanilla CSS3, Vanilla JS, Chart.js
 - **Deployment**: Render
 
 ---
